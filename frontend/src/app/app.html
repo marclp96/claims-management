@@ -17,7 +17,7 @@
 
       <tbody>
         @for (claim of claims(); track claim._id) {
-          <tr>
+          <tr class="clickable-row" (click)="selectClaim(claim)">
             <td>{{ claim.title }}</td>
             <td>{{ claim.status }}</td>
             <td>{{ claim.totalAmount }} €</td>
@@ -27,4 +27,94 @@
       </tbody>
     </table>
   </section>
+
+  @if (selectedClaim()) {
+    <section class="card detail-card">
+      <div class="detail-header">
+        <div>
+          <h2>{{ selectedClaim().title }}</h2>
+          <p>{{ selectedClaim().description }}</p>
+        </div>
+
+        <div class="summary">
+          <span>Status: {{ selectedClaim().status }}</span>
+          <strong>Total: {{ selectedTotal() }} €</strong>
+        </div>
+      </div>
+
+      <div class="status-actions">
+        <button type="button" (click)="updateStatus('InReview')">
+          Move to In Review
+        </button>
+
+        <button type="button" (click)="updateStatus('Finished')">
+          Finish
+        </button>
+
+        <button type="button" (click)="updateStatus('Canceled')">
+          Cancel
+        </button>
+      </div>
+
+      @if (errorMessage()) {
+        <p class="error">
+          {{ errorMessage() }}
+        </p>
+      }
+
+      <h3>Damages</h3>
+
+      @if (!canManageDamages()) {
+        <p class="warning">
+          Damages can only be managed when the claim is Pending.
+        </p>
+      }
+
+      <form class="damage-form" [formGroup]="damageForm" (ngSubmit)="addDamage()">
+        <input type="text" placeholder="Part" formControlName="part" />
+
+        <select formControlName="severity">
+          <option value="low">Low</option>
+          <option value="mid">Mid</option>
+          <option value="high">High</option>
+        </select>
+
+        <input type="text" placeholder="Image URL" formControlName="imageUrl" />
+
+        <input type="number" placeholder="Price" formControlName="price" />
+
+        <input type="number" placeholder="Score" formControlName="score" />
+
+        <button type="submit" [disabled]="!canManageDamages()">
+          Add damage
+        </button>
+      </form>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Part</th>
+            <th>Severity</th>
+            <th>Image</th>
+            <th>Price</th>
+            <th>Score</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (damage of selectedClaim().damages; track damage._id) {
+            <tr>
+              <td>{{ damage.part }}</td>
+              <td>{{ damage.severity }}</td>
+              <td>
+                <a [href]="damage.imageUrl" target="_blank">Open image</a>
+              </td>
+              <td>{{ damage.price }} €</td>
+              <td>{{ damage.score }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </section>
+  }
 </main>
